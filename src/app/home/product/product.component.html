@@ -1,0 +1,239 @@
+<div class="container">
+  <h2>Products</h2>
+  <button class="btn-add-product" (click)="openCreateModal()">Add Product</button>
+
+  <!-- Product Table -->
+<div class="table-responsive">
+  <table class="table table-striped table-bordered">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>Images</th>
+        <th>Description</th>
+        <th>Description Images</th>
+        <th>Specifications</th>
+        <th>Total Buy</th>
+        <th>Rating</th>
+        <th>Color</th>
+        <th>Price</th>
+        <th>In-Stock</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let product of products">
+        <td>{{ product.id }}</td>
+        <td>
+          <ng-container *ngIf="product.title; else notitle">
+            {{ product.title | slice:0:150 }}<span *ngIf="product.title.length > 150">...</span>
+          </ng-container>
+          <ng-template #notitle>N/A</ng-template>
+        </td>
+        <td>
+          <div cdkDropList [cdkDropListData]="product.images" (cdkDropListDropped)="dropImage($event, product, 'images')">
+            <div *ngFor="let img of product.images; let i = index" class="image-container" cdkDrag>
+              <img [src]="get_image_url + 'assets/img/' + img.image" alt="Product Image" class="img-thumbnail" style="width: 50px;">
+              <div class="drag-placeholder" *cdkDragPlaceholder></div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <ng-container *ngIf="product.description; else noDescription">
+            {{ product.description | slice:0:150 }}<span *ngIf="product.description.length > 150">...</span>
+          </ng-container>
+          <ng-template #noDescription>N/A</ng-template>
+        </td>
+        <td>
+          <div cdkDropList [cdkDropListData]="product.descriptionimage" (cdkDropListDropped)="dropImage($event, product, 'descriptionimage')">
+            <div *ngFor="let img of product.descriptionimage; let i = index" class="image-container" cdkDrag>
+              <img [src]="get_image_url + 'assets/img/' + img.image" alt="Description Image" class="img-thumbnail" style="width: 50px;">
+              <div class="drag-placeholder" *cdkDragPlaceholder></div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <ng-container *ngIf="product.specifications && product.specifications.length > 0; else noSpecifications">
+            <ul class="">
+              <li *ngFor="let spec of product.specifications | slice:0:3">
+                {{ spec.key }}
+              </li>
+              <span *ngIf="product.specifications.length > 3"><b>...</b></span>
+            </ul>
+          </ng-container>
+          <ng-template #noSpecifications>N/A</ng-template>
+        </td>
+        <td>{{ product.totalBuy }}</td>
+        <td>{{ product.rating }}</td>
+        <td>{{ product.color }}</td>
+        <td>₹{{ product.price }}/-</td>
+        <td>{{ product.inStock }}</td>
+        <td>{{ product.status == 'Y' ? 'Active' : 'Inactive' }}</td>
+        <td>{{ product.date | date:'short' }}</td>
+        <td>
+          <i class="fa fa-pencil-square-o edit-i" style="cursor: pointer;font-size: 20px;" title="Click to Edit"
+            aria-hidden="true" (click)="openEditModal(product)"></i>
+          <i class="fa fa-trash del-i" style="cursor: pointer;font-size: 20px;" (click)="deleteProduct(product.id)"
+            title="Click to Delete" aria-hidden="true"></i>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+  <!-- Product Modal -->
+  <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="false">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header" [ngClass]="{'add-mode': !isEditMode, 'edit-mode': isEditMode}">
+          <h5 class="modal-title" id="productModalLabel">{{ isEditMode ? 'Edit Product' : 'Add Product' }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label for="title" class="form-label">Title</label>
+              <input type="text" class="form-control" id="title" formControlName="title"
+                [class.is-invalid]="productForm.get('title')?.invalid && productForm.get('title')?.touched">
+              <div class="invalid-feedback" *ngIf="productForm.get('title')?.hasError('required')">Title is required
+              </div>
+              <div class="invalid-feedback" *ngIf="productForm.get('title')?.hasError('minlength')">Minimum 3 characters
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">Description</label>
+              <textarea class="form-control" id="description" formControlName="description"
+                [class.is-invalid]="productForm.get('description')?.invalid && productForm.get('description')?.touched"></textarea>
+              <div class="invalid-feedback" *ngIf="productForm.get('description')?.hasError('required')">Description is
+                required</div>
+              <div class="invalid-feedback" *ngIf="productForm.get('description')?.hasError('minlength')">Minimum 10
+                characters</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="totalBuy" class="form-label">Total Buy</label>
+              <input type="number" class="form-control" min="0" id="totalBuy" formControlName="totalBuy"
+                [class.is-invalid]="productForm.get('totalBuy')?.invalid && productForm.get('totalBuy')?.touched">
+              <div class="invalid-feedback" *ngIf="productForm.get('totalBuy')?.hasError('min')">Must be non-negative
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="rating" class="form-label">Rating</label>
+              <input type="number" (input)="restrictMax($event)" max="5" class="form-control" min="0" id="rating"
+                formControlName="rating"
+                [class.is-invalid]="productForm.get('rating')?.invalid && productForm.get('rating')?.touched">
+              <div class="invalid-feedback" *ngIf="productForm.get('rating')?.hasError('min')">Must be non-negative
+              </div>
+              <div class="invalid-feedback" *ngIf="productForm.get('rating')?.hasError('max')">Maximum 5</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="color" class="form-label">Color</label>
+              <input type="text" class="form-control" id="color" formControlName="color"
+                [class.is-invalid]="productForm.get('color')?.invalid && productForm.get('color')?.touched">
+              <div class="invalid-feedback" *ngIf="productForm.get('color')?.hasError('required')">Color is required
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="price" class="form-label">Price</label>
+              <input type="number" class="form-control" min="0" id="price" formControlName="price"
+                [class.is-invalid]="productForm.get('price')?.invalid && productForm.get('price')?.touched">
+              <div class="invalid-feedback" *ngIf="productForm.get('price')?.hasError('required')">Price is required
+              </div>
+              <div class="invalid-feedback" *ngIf="productForm.get('price')?.hasError('min')">Must be positive</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="inStock" class="form-label">In Stock</label>
+              <input type="number" class="form-control" min="0" id="inStock" formControlName="inStock"
+                [class.is-invalid]="productForm.get('inStock')?.invalid && productForm.get('inStock')?.touched">
+              <div class="invalid-feedback" *ngIf="productForm.get('inStock')?.hasError('min')">Must be non-negative
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="status" class="form-label">Status</label>
+              <select class="form-select" id="status" formControlName="status"
+                [class.is-invalid]="productForm.get('status')?.invalid && productForm.get('status')?.touched">
+                <option value="Y">Active</option>
+                <option value="N">Inactive</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="productForm.get('status')?.hasError('required')">Status is required
+              </div>
+            </div>
+
+            <!-- Specifications -->
+            <div class="mb-3">
+              <label class="form-label">Specifications</label>
+              <div formArrayName="specifications">
+                <div *ngFor="let spec of specifications.controls; let i=index" [formGroupName]="i"
+                  class="input-group mb-2">
+                  <input type="text" class="form-control" placeholder="Key (e.g., Material)" formControlName="key"
+                    [class.is-invalid]="spec.get('key')?.invalid && spec.get('key')?.touched">
+                  <button type="button" class="btn btn-danger" (click)="removeSpecification(i)">Remove</button>
+                  <div class="invalid-feedback d-block"
+                    *ngIf="spec.get('key')?.hasError('required') && spec.get('key')?.touched">
+                    Key is required
+                  </div>
+                  <div class="invalid-feedback d-block"
+                    *ngIf="spec.get('key')?.hasError('minlength') && spec.get('key')?.touched">
+                    Key must be at least 2 characters
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary" (click)="addSpecification()">Add Specification</button>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="images" class="form-label">Product Images (1–5 required)</label>
+              <input type="file" class="form-control" [disabled]="images.length == 5" id="images" multiple
+                accept="image/png,image/jpeg,image/jpg" (change)="onImagesSelected($event)">
+              <small class="form-text text-muted">Total: {{ images.length }} images</small>
+              <div class="image-preview mt-2">
+                <div *ngFor="let img of images; let i = index" class="image-preview-item">
+                  <img [src]="img.url" alt="Product Image Preview" class="img-thumbnail"
+                    style="width: 60px; margin: 5px;">
+                  <span *ngIf="img.id" class="image-id">ID: {{ img.id }}</span>
+                  <input type="file" class="form-control form-control-sm mt-1" accept="image/png,image/jpeg,image/jpg"
+                    (change)="updateImage($event, i)" *ngIf="img.id">
+                  <button type="button" class="btn btn-danger btn-sm remove-btn" (click)="removeImage(i)">X</button>
+                </div>
+                <span *ngIf="images.length === 0" class="text-muted">No images selected</span>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="descriptionimage" class="form-label">Description Images (Max:5 Option)</label>
+              <input type="file" class="form-control" id="descriptionimage" multiple
+                [disabled]="descriptionImages.length == 5" accept="image/png,image/jpeg,image/jpg"
+                (change)="onDescriptionImagesSelected($event)">
+              <small class="form-text text-muted">Total: {{ descriptionImages.length }} images</small>
+              <div class="image-preview mt-2">
+                <div *ngFor="let img of descriptionImages; let i = index" class="image-preview-item">
+                  <img [src]="img.url" alt="Description Image Preview" class="img-thumbnail"
+                    style="width: 60px; margin: 5px;">
+                  <span *ngIf="img.id" class="image-id">ID: {{ img.id }}</span>
+                  <input type="file" class="form-control form-control-sm mt-1" accept="image/png,image/jpeg,image/jpg"
+                    (change)="updateDescriptionImage($event, i)" *ngIf="img.id">
+                  <button type="button" class="btn btn-danger btn-sm remove-btn"
+                    (click)="removeDescriptionImage(i)">X</button>
+                </div>
+                <span *ngIf="descriptionImages.length === 0" class="text-muted">No description images selected</span>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" (click)="onSubmit()" [disabled]="productForm.invalid">{{
+            isEditMode ? 'Update' : 'Save' }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,341 @@
+<main>
+  <header class="h2">Sub-Admin Deatils</header>
+  <div class="container mt-3 px-2">
+      <form
+      class="mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2"
+    >
+      <div class="position-relative flex-grow-1">
+        <span class="position-absolute search"
+          ><i class="fa fa-search"></i
+        ></span>
+        <input
+          class="form-control form-control2 order-class2"
+          [(ngModel)]="filterText"
+          name="filterText"
+          placeholder="Search by name, Email, Phone..."
+        />
+      </div>
+      <div class="d-flex gap-2 flex-grow-1 date-inputs">
+        <input
+          type="date"
+          [(ngModel)]="startDate"
+          [max]="!endDate ? today : endDate"
+          (change)="change_event($event)"
+          class="form-control order-class2"
+          name="startDate"
+          placeholder="Start Date"
+        />
+        <input
+          type="date"
+          [min]="startDate"
+          [max]="today"
+          [(ngModel)]="endDate"
+          (change)="change_event($event)"
+          class="form-control order-class2"
+          name="endDate"
+          placeholder="End Date"
+        />
+      </div>
+        <i
+          class="fa fa-user-plus"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#add-form"
+          aria-controls="staticBackdrop"
+          title="Click to add Sub-Admin"
+          style="
+            font-size: 28px;
+            border-radius: 10%;
+            cursor: pointer;
+            border: 1px solid;
+            padding: 2px;
+          "
+          aria-hidden="true"
+        ></i>
+    </form>
+    <div class="table-responsive table-responsive2">
+      <table class="table table-responsive table-bordered">
+        <thead>
+          <tr class="bg-light">
+            <th scope="col" width="auto">#</th>
+            <th scope="col" width="auto">Date</th>
+            <th scope="col" width="auto">Status</th>
+            <th scope="col" width="auto">Active</th>
+            <th scope="col" width="auto">name</th>
+            <th scope="col" width="auto">Username</th>
+            <th scope="col" width="auto">Role</th>
+            <th scope="col" class="text-end" width="auto">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let arr of filteredData(); let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ arr.date | date : "medium" }}</td>
+            <td *ngIf="arr.status == 'Y'">
+              <i class="fa fa-check-circle-o green"></i
+              ><span class="ms-1"></span>
+            </td>
+            <td *ngIf="arr.status == 'N'">
+              <i class="fa fa-dot-circle-o text-danger"></i
+              ><span class="ms-1"></span>
+            </td>
+            <td *ngIf="arr.is_active == 'Y'">
+              <i class="fa fa-check-circle-o green"></i
+              ><span class="ms-1"></span>
+            </td>
+            <td *ngIf="arr.is_active == 'N'">
+              <i class="fa fa-dot-circle-o text-danger"></i
+              ><span class="ms-1"></span>
+            </td>
+            <td>
+              <i
+                class="fa fa-user"
+                style="font-size: 18px"
+                aria-hidden="true"
+              ></i>
+              {{ arr.name }}
+            </td>
+            <td>
+              <img src="https://i.imgur.com/VKOeFyS.png" width="25" />
+              {{ arr.username }}
+            </td>
+            <td>{{ arr.role }}</td>
+            <td class="text-end fs-5">
+              <i
+                class="fa fa-pencil-square-o m-1"
+                style="cursor: pointer"
+                title="CLick to Edit"
+                (click)="fatch(arr.id)"
+                aria-hidden="true"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#update-form"
+                aria-controls="staticBackdrop"
+              ></i>
+
+              <i
+                class="fa fa-lock"
+                style="cursor: pointer"
+                title="CLick to Change Password"
+                aria-hidden="true"
+              ></i>
+              <i
+                class="fa fa-trash m-1"
+                (click)="del(arr.id)"
+                title="Click to Delete"
+                style="cursor: pointer"
+                aria-hidden="true"
+              ></i>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- add sunadmin -->
+<div
+  class="offcanvas offcanvas-end bg-dark pt-5"
+  data-bs-backdrop="true"
+  tabindex="-1"
+  id="add-form"
+  aria-labelledby="staticBackdropLabel"
+>
+  <div class="offcanvas-header pb-0">
+    <h2 class="offcanvas-title text-light" id="staticBackdropLabel">
+      Sub Admin
+    </h2>
+    <button
+      type="button"
+      class="btn-close btn-close-white"
+      data-bs-dismiss="offcanvas"
+      aria-label="Close"
+    ></button>
+  </div>
+  <div class="offcanvas-body pt-0">
+    <div>
+      <form [formGroup]="add_form" (ngSubmit)="onSubmit()">
+        <div class="mb-3">
+          <label for="exampleInputEmail1" class="form-label text-light"
+            >Name</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            id="exampleInputssEmail1"
+            aria-describedby="emailHelp"
+            placeholder="Enter Name"
+            formControlName="name"
+            [ngClass]="{
+              'is-invalid': submitted && add_form.controls['name'].errors
+            }"
+          />
+        </div>
+        <div class="mb-3">
+          <label for="exampleInputEmail1" class="form-label text-light"
+            >Username</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            id="exampleInputEmail1"
+            aria-describedby="emailHelp"
+            placeholder="Enter Username"
+            formControlName="username"
+            [ngClass]="{
+              'is-invalid': submitted && add_form.controls['username'].errors
+            }"
+          />
+        </div>
+        <div class="mb-3">
+          <label for="exampleInputPassword1" class="form-label text-light"
+            >Password</label
+          >
+          <input
+            type="password"
+            class="form-control"
+            id="exampleInputPassword1"
+            placeholder="Enter Password"
+            formControlName="password"
+            [ngClass]="{
+              'is-invalid': submitted && add_form.controls['password'].errors
+            }"
+            (keyup)="myFunction($event)"
+          />
+        </div>
+        <div class="mb-3">
+          <label for="exampleInputPassword1" class="form-label text-light"
+            >Confirm Password</label
+          >
+          <input
+            type="password"
+            class="form-control"
+            id="exampleInputPasswordsd1"
+            placeholder="Enter Confirm Password"
+            formControlName="cpassword"
+            (keyup)="myFunction($event)"
+            [ngClass]="{
+              'is-invalid': submitted && add_form.controls['cpassword'].errors
+            }"
+          />
+          <small *ngIf="r == true" class="text-danger"
+            >Password And Comfirm Password Not Match</small
+          >
+        </div>
+        <div class="mb-3">
+          <label for="exampleInputPassword1" class="form-label text-light"
+            >Role</label
+          >
+          <select
+            name="role"
+            id=""
+            class="form-control"
+            formControlName="role"
+            [ngClass]="{
+              'is-invalid': submitted && add_form.controls['role'].errors
+            }"
+          >
+            <option value="">---- Select role ----</option>
+            <option *ngFor="let ar of role" value="{{ ar.id }}">
+              {{ ar.display_name }}
+            </option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-danger">Submit</button>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- update sunadmin -->
+<div
+  class="offcanvas offcanvas-end bg-dark pt-5"
+  data-bs-backdrop="true"
+  tabindex="-1"
+  id="update-form"
+  aria-labelledby="staticBackdropLabel"
+>
+  <div class="offcanvas-header pb-0">
+    <h2 class="offcanvas-title text-light" id="staticBackdropLabel">
+      Update Sub Admin
+    </h2>
+    <button
+      type="button"
+      class="btn-close btn-close-white"
+      data-bs-dismiss="offcanvas"
+      aria-label="Close"
+    ></button>
+  </div>
+  <div class="offcanvas-body pt-0">
+    <div>
+      <form [formGroup]="update_form" (ngSubmit)="update_Submit()">
+        <div class="mb-3">
+          <label for="exampleInputEmail1" class="form-label text-light"
+            >Username</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            id="updateuname"
+            aria-describedby="emailHelp"
+            placeholder="Enter Username"
+            formControlName="username"
+            [ngClass]="{
+              'is-invalid': submitted && update_form.controls['username'].errors
+            }"
+          />
+        </div>
+        <div class="mb-3">
+          <label for="exampleInputEmail1" class="form-label text-light"
+            >Name</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            id="updatename"
+            aria-describedby="emailHelp"
+            placeholder="Enter Name"
+            formControlName="name"
+            [ngClass]="{
+              'is-invalid': submitted && update_form.controls['name'].errors
+            }"
+          />
+          <input
+            type="text"
+            class="form-control"
+            id="updatenddame"
+            aria-describedby="emailHelp"
+            placeholder="Enter Name"
+            formControlName="id"
+            hidden
+            [ngClass]="{
+              'is-invalid': submitted && update_form.controls['id'].errors
+            }"
+          />
+        </div>
+         <div class="mb-3">
+          <label for="exampleInputPassword1" class="form-label text-light"
+            >Role</label
+          >
+          <select
+            name="role"
+            class="form-control"
+            formControlName="role"
+            [ngClass]="{
+              'is-invalid': submitted && update_form.controls['role'].errors
+            }"
+          >
+            <option value="">---- Select role ----</option>
+            <option *ngFor="let ar of role" value="{{ ar.id }}">
+              {{ ar.display_name }}
+            </option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-danger">Submit</button>
+      </form>
+    </div>
+  </div>
+</div>
+<div *ngIf="isLoading" class="loader-overlay">
+  <div class="spinner"></div>
+</div>

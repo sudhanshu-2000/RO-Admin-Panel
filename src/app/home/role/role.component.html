@@ -1,0 +1,177 @@
+<div class="mat-theme">
+  <mat-drawer-container class="example-container" autosize>
+    <main>
+      <header class="h2 text-center mt-2 mb-3">Role</header>
+      <form [formGroup]="addcatdata" (ngSubmit)="addcatfrom()">
+        <div class="row d-flex align-items-center justify-content-center px-2">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Role Name</mat-label>
+              <input matInput formControlName="name" name="name" id="njame" placeholder="Role Name" [ngClass]="{
+                'is-invalid': submitted && addcatdata.controls['name'].errors
+              }" />
+              <mat-error *ngIf="submitted && addcatdata.controls['name'].errors?.['required']">
+                Role Name is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Display Name</mat-label>
+              <input matInput formControlName="display_name" name="display_name" id="display_name" placeholder="Display Name" [ngClass]="{
+                'is-invalid': submitted && addcatdata.controls['display_name'].errors
+              }" />
+              <mat-error *ngIf="submitted && addcatdata.controls['display_name'].errors?.['required']">
+                Display Name is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-md-12 mt-1 d-flex justify-content-between">
+            <div>
+              View <br> <mat-slide-toggle formControlName="view_d" ></mat-slide-toggle>
+            </div>
+            <div>
+              Add <br> <mat-slide-toggle formControlName="add_d"></mat-slide-toggle>
+            </div>
+            <div>
+              Delete <br> <mat-slide-toggle formControlName="delete_d"></mat-slide-toggle>
+            </div>
+            <div>
+              Update <br> <mat-slide-toggle formControlName="update_d"></mat-slide-toggle>
+            </div>
+            <div>
+              Status <br> <mat-slide-toggle formControlName="status_d"></mat-slide-toggle>
+            </div>
+          </div>
+          <div class="col-md-2 py-2">
+            <ng-container *ngIf="loading2; else editText">
+              <button type="button" class="form-control shadow-none btn btn-success">
+                <img src="/public/image/loading.gif" width="26px" alt="Loading" />
+              </button>
+            </ng-container>
+            <ng-template #editText>
+              <button type="submit" class="form-control shadow-none btn btn-danger">Submit</button>
+            </ng-template>
+          </div>
+        </div>
+      </form>
+      <div class="table-filter p-2">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Filter Roles</mat-label>
+          <input matInput [(ngModel)]="filterText" placeholder="Filter by any field" />
+        </mat-form-field>
+      </div>
+      <div class="table-responsive p-2 table-responsive2">
+        <table class="w-100 table table-bordered">
+          <thead>
+            <tr>
+              <th style="width: auto;">S.No</th>
+              <th style="width: auto;">Role Name</th>
+              <th style="width: auto;">Display Name</th>
+              <th style="width: auto;">View</th>
+              <th style="width: auto;">Add</th>
+              <th style="width: auto;">Delete</th>
+              <th style="width: auto;">Update</th>
+              <th style="width: auto;">Status</th>
+              <th style="width: auto;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let arr of filteredData(); let i = index;">
+              <td>{{ i + 1 }}</td>
+              <td>{{ arr.name }}</td>
+              <td>{{ arr.display_name }}</td>
+              <td>
+                <i [class]="arr.view ? 'fa fa-check-circle-o text-success' : 'fa fa-dot-circle-o text-danger'"></i>
+              </td>
+              <td>
+                <i [class]="arr.add_d ? 'fa fa-check-circle-o text-success' : 'fa fa-dot-circle-o text-danger'"></i>
+              </td>
+              <td>
+                <i [class]="arr.delete_d ? 'fa fa-check-circle-o text-success' : 'fa fa-dot-circle-o text-danger'"></i>
+              </td>
+              <td>
+                <i [class]="arr.update_d ? 'fa fa-check-circle-o text-success' : 'fa fa-dot-circle-o text-danger'"></i>
+              </td>
+              <td>
+                <i [class]="arr.status_d ? 'fa fa-check-circle-o text-success' : 'fa fa-dot-circle-o text-danger'"></i>
+              </td>
+              <td>
+                <i class="fa fa-pencil-square-o m-1 edit-i" title="Click to Edit" aria-hidden="true"
+                  (click)="find(arr.id)" data-bs-toggle="offcanvas" data-bs-target="#staticBackdrop2"
+                  aria-controls="staticBackdrop"></i>
+                <i class="fa fa-trash m-1 del-i" (click)="del(arr.id)" title="Click to Delete" aria-hidden="true"></i>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </mat-drawer-container>
+  <div class="offcanvas offcanvas-end" data-bs-backdrop="static" tabindex="-1" id="staticBackdrop2"
+    style="margin-top: 41px;" aria-labelledby="staticBackdropLabel">
+    <div class="offcanvas-body">
+      <button #offcanvasClose type="button" class="btn-close position-absolute end-0 me-2 top-0 mt-2"
+        data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      <header class="h1 text-center">Role Edit</header>
+      <form [formGroup]="updateform" (ngSubmit)="updatesubmit()" method="post">
+        <div class="row d-flex align-items-center justify-content-center px-2">
+          <div class="col-md-12">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Role Name</mat-label>
+              <input matInput formControlName="name" placeholder="Role Name" />
+              <mat-error *ngIf="updateform.controls['name'].errors?.['required']">
+                Role Name is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-md-12" hidden>
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Role ID</mat-label>
+              <input matInput formControlName="id" placeholder="Role ID" />
+            </mat-form-field>
+          </div>
+          <div class="col-md-12">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Display Name</mat-label>
+              <input matInput formControlName="dname" placeholder="Display Name" />
+              <mat-error *ngIf="updateform.controls['dname'].errors?.['required']">
+                Display Name is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-md-12 mt-1 d-flex justify-content-between">
+            <div>
+              View <mat-slide-toggle formControlName="view_d" ></mat-slide-toggle>
+            </div>
+            <div>
+              Add <mat-slide-toggle formControlName="add_d"></mat-slide-toggle>
+            </div>
+            <div>
+              Delete <mat-slide-toggle formControlName="delete_d"></mat-slide-toggle>
+            </div>
+            <div>
+              Update <mat-slide-toggle formControlName="update_d"></mat-slide-toggle>
+            </div>
+            <div>
+              Status <mat-slide-toggle formControlName="status_d"></mat-slide-toggle>
+            </div>
+          </div>
+          <div class="col-md-6 py-2">
+            <ng-container *ngIf="loading; else editText">
+              <button type="button" class="form-control shadow-none btn btn-success">
+                <img src="/public/image/loading.gif" width="26px" alt="Loading" />
+              </button>
+            </ng-container>
+            <ng-template #editText>
+              <button type="submit" class="form-control shadow-none btn btn-danger">Edit</button>
+            </ng-template>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div *ngIf="loading || loading2" class="loader-overlay">
+    <div class="spinner"></div>
+  </div>
+</div>

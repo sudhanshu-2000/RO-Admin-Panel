@@ -1,0 +1,30 @@
+export const environment = {
+    production: true,
+    hostURL: 'https://api.stakebooker.com/admin',
+    get_image: "https://api.stakebooker.com/",
+    RQ_hostURL: 'https://api.stakebooker.com/assets/img/',
+    Deposit_hostURL: 'https://api.stakebooker.com/image/deposit/',
+    cat_hostURL: 'https://api.stakebooker.com/image/catagory/',
+    subcat_hostURL: 'https://api.stakebooker.com/image/sub-catagory/',
+    slug_hostURL: 'https://api.stakebooker.com/image/slug/',
+    banner_hostURL: 'https://api.stakebooker.com/image/banners-details/',
+    business_hostURL: 'https://api.stakebooker.com/image/buisness/',
+    plan_hostURL: 'https://api.stakebooker.com/image/plan/',
+    shpping_hostURL: 'https://api.stakebooker.com/image/shopping_image/',
+    game_type_hostURL: 'https://api.stakebooker.com/image/game-type/',
+  
+  
+    // hostURL: 'https://color.kmaobharat.com/admin',
+    // get_image: "https://color.kmaobharat.com/",
+    // RQ_hostURL: 'https://color.kmaobharat.com/assets/img/',
+    // Deposit_hostURL: 'https://color.kmaobharat.com/image/deposit/',
+    // cat_hostURL: 'https://color.kmaobharat.com/image/catagory/',
+    // subcat_hostURL: 'https://color.kmaobharat.com/image/sub-catagory/',
+    // slug_hostURL: 'https://color.kmaobharat.com/image/slug/',
+    // banner_hostURL: 'https://color.kmaobharat.com/image/banners-details/',
+    // business_hostURL: 'https://color.kmaobharat.com/image/buisness/',
+    // plan_hostURL: 'https://color.kmaobharat.com/image/plan/',
+    // shpping_hostURL: 'https://color.kmaobharat.com/image/shopping_image/',
+    // game_type_hostURL: 'https://color.kmaobharat.com/image/game-type/',
+  };
+  

@@ -1,0 +1,58 @@
+<div class="container mt-4">
+  <h2>Service Requests</h2>
+
+  <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8 w-100">
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Request ID</th>
+      <td mat-cell *matCellDef="let request">{{ request.id }}</td>
+    </ng-container>
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+      <td mat-cell *matCellDef="let request">{{ request.name }}</td>
+    </ng-container>
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+      <td mat-cell *matCellDef="let request">{{ request.email }}</td>
+    </ng-container>
+    <ng-container matColumnDef="mobile">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Mobile</th>
+      <td mat-cell *matCellDef="let request">{{ request.mobile }}</td>
+    </ng-container>
+    <ng-container matColumnDef="address">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Address</th>
+      <td mat-cell *matCellDef="let request">{{ request.address }}</td>
+    </ng-container>
+    <ng-container matColumnDef="pincode">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Pincode</th>
+      <td mat-cell *matCellDef="let request">{{ request.pincode }}</td>
+    </ng-container>
+    <ng-container matColumnDef="service_name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Service</th>
+      <td mat-cell *matCellDef="let request">{{ request.service_name }}</td>
+    </ng-container>
+    <ng-container matColumnDef="price">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Service Price</th>
+      <td mat-cell *matCellDef="let request">₹{{ request.price }}/-</td>
+    </ng-container>
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+      <td mat-cell *matCellDef="let request">
+         <span [ngClass]="getStatusClass(request.status)">{{ request.status }}</span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="created_at">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Created At</th>
+      <td mat-cell *matCellDef="let request">{{ request.created_at | date:'medium' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Actions</th>
+      <td mat-cell *matCellDef="let request">
+        <button class="btn btn-sm btn-info me-2" (click)="viewDetails(request)">View Details</button>
+        <button class="btn btn-sm btn-warning" (click)="openStatusChange(request)">Change Status</button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+</div>

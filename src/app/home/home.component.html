@@ -1,0 +1,283 @@
+<mat-drawer-container class="example-container" autosize>
+  <mat-drawer #drawer class="example-sidenav" mode="side" [opened]="check">
+    <main>
+      <div id="manu">
+        <div class="logo no-select" routerLink="/home/dashboard" style="cursor: pointer;" title="Dashboard">
+          <img src="public/image/logo.png" alt="" />
+          <!-- <span class="text-light">FinCare</span> -->
+        </div>
+        <div cdkDropList class="example-list" (cdkDropListDropped)="drop($event)"
+          [cdkDropListSortPredicate]="sortPredicate">
+          <mat-expansion-panel *ngFor="let arr of arr" [expanded]="step === arr.step" (opened)="setStep(arr.step)"
+            class="example-headers-align no-select" [hideToggle]="arr.status" [cdkDragData]="arr.id" cdkDrag
+            [cdkDragStartDelay]="isMobile ? 500 : 0">
+            <mat-expansion-panel-header [routerLink]="arr.url" class="specific-class" routerLinkActive="active">
+              <div style="width: 100%; text-transform: capitalize" class="p-2" title="Click to go {{ arr.module_name }}">
+                <img *ngIf="arr.module_name == 'Dashboard'" src="public/image/Dashboard.png" alt="" width="25px"
+                  style="margin-right: 7px" />
+                <img *ngIf="arr.module_name !== 'Dashboard'" src="public/image/file.png" alt="" width="25px"
+                  style="margin-right: 10px" />
+                {{ arr.module_name }}
+              </div>
+            </mat-expansion-panel-header>
+            <div *ngFor="let arr1 of arr.child" class="child">
+              <div class="p-2" [routerLink]="arr1.route_link" routerLinkActive="active1">
+                <img src="public/image/{{ arr1.title }}.png" alt="" width="30px" style="margin: 5px 7px 5px 30px" />
+                <img src="public/image/start.png" width="15px" style="padding-bottom: 3px" alt="" />
+                {{ arr1.title }}
+              </div>
+            </div>
+          </mat-expansion-panel>
+        </div>
+      </div>
+    </main>
+  </mat-drawer>
+  <div class="example-sidenav-content">
+    <div class="header no-select">
+      <div class="d-flex align-items-center">
+        <span style="margin-right: 10px" *ngIf="!check">
+          <mat-icon (click)="drawer.toggle()" aria-hidden="false" aria-label="Example home icon"
+            style="color: white; cursor: pointer; font-size: 32px" fontIcon="view_list">view_list</mat-icon>
+        </span>
+      </div>
+      <div class="text-light d-flex align-items-center">
+        <div style="padding: 2px; display: flex; justify-content: center; align-items: center; 
+        border-radius: 28%; cursor: pointer; border: 1px solid grey; height: 29px;" (click)="closebtn()">
+          <mat-icon style="color: #fff;">search</mat-icon>
+        </div>
+        <button mat-button [matMenuTriggerFor]="beforeMenu" class="ps-2">
+          <div class="dropdown-toggle" style="display: flex; color: #fff; align-items: center" id="dropdownMenuButton1"
+            data-bs-toggle="dropdown" aria-expanded="false">
+            <mat-icon style="color: #fff; margin-right: 5px" aria-hidden="false" aria-label="Example home icon"
+              fontIcon="account_circle">
+              account_circle
+            </mat-icon>
+            <h4 style="margin: 0; color: #fff;">Account</h4>
+          </div>
+        </button>
+        <mat-menu #beforeMenu="matMenu" xPosition="before">
+          <button mat-menu-item for="profile" class="profile2">
+            <div class="text-light text-center h5 text-capitalize">{{ username }}</div>
+            <small class="text-light">Last login:- [ {{ lastlogin | date: 'medium'}} ]</small>
+          </button>
+          <button mat-menu-item class="profile">
+            <img src="public/image/profile.png" width="28px" alt="" />
+            <label for="profile">Profile</label>
+          </button>
+          <button mat-menu-item class="changepass">
+            <img src="public/image/my bet.png" width="28px" alt="" />
+            <label for="payment">My Bet</label>
+          </button>
+          <button mat-menu-item class="changepass">
+            <img src="public/image/profit loss.png" width="28px" alt="" />
+            <label for="payment">Profit Loss</label>
+          </button>
+          <button mat-menu-item class="changepass">
+            <img src="public/image/report.png" width="28px" alt="" />
+            <label for="payment">Report</label>
+          </button>
+          <button mat-menu-item class="payment">
+            <img src="public/image/chip offer.png" width="28px" alt="" />
+            <label for="payment">Chip Deposit Offer List</label>
+          </button>
+          <button mat-menu-item class="changepass">
+            <img src="public/image/payment2.png" width="28px" alt="" />
+            <label for="payment">Payment details</label>
+          </button>
+          <button mat-menu-item class="changepass">
+            <img src="public/image/offer.png" width="28px" alt="" />
+            <label for="Changepass">User Offer Creater</label>
+          </button>
+          <button mat-menu-item class="changepass">
+            <img src="public/image/back-statement.png" width="28px" alt="" />
+            <label for="Changepass">Account Statement</label>
+          </button>
+          <button mat-menu-item class="changepass" data-bs-toggle="modal" data-bs-target="#change-form">
+            <img src="public/image/lock.png" alt="" />
+            <label for="Changepass">Change Password</label>
+          </button>
+          <button mat-menu-item class="logout">
+            <label for="logout" (click)="logout()" title="Logout" id="logout">Logout</label>
+          </button>
+        </mat-menu>
+        <div class="dropdown">
+          <div class="dropdown-menu text-light" aria-labelledby="dropdownMenuButton1">
+            <label for="profile" class="profile2" style="flex-direction: column;">
+              <div class="text-light">{{ username }}</div>
+              <small class="text-light">Last login:- [ {{ lastlogin | date: 'medium' : 'UTC'}} ]</small>
+            </label>
+            <div class="profile">
+              <img src="public/image/profile.png" width="28px" alt="" />
+              <label for="profile">Profile</label>
+            </div>
+            <div class="changepass">
+              <img src="public/image/my bet.png" width="28px" alt="" />
+              <label for="payment">My Bet</label>
+            </div>
+            <div class="changepass">
+              <img src="public/image/profit loss.png" width="28px" alt="" />
+              <label for="payment">Profit Loss</label>
+            </div>
+            <div class="changepass">
+              <img src="public/image/report.png" width="28px" alt="" />
+              <label for="payment">Report</label>
+            </div>
+            <div class="payment">
+              <img src="public/image/chip offer.png" width="28px" alt="" />
+              <label for="payment">Chip Deposit Offer List</label>
+            </div>
+            <div class="changepass">
+              <img src="public/image/payment2.png" width="28px" alt="" />
+              <label for="payment">Payment details</label>
+            </div>
+            <div class="changepass">
+              <img src="public/image/offer.png" width="28px" alt="" />
+              <label for="Changepass">User Offer Creater</label>
+            </div>
+            <div class="changepass">
+              <img src="public/image/back-statement.png" width="28px" alt="" />
+              <label for="Changepass">Account Statement</label>
+            </div>
+            <div class="changepass" data-bs-toggle="modal" data-bs-target="#change-form">
+              <img src="public/image/lock.png" alt="" />
+              <label for="Changepass">Change Password</label>
+            </div>
+            <div class="logout">
+              <label for="logout" (click)="logout()" title="Logout" id="logout">Logout</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="right">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</mat-drawer-container>
+<div id="change-form" tabindex="-1" class="modal alternative fade" aria-labelledby="exampleModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body">
+        <div class="h">
+          <div class="body">
+            <form method="post" [formGroup]="form_change" (ngSubmit)="submit_change(form_change.value)"
+              autocomplete="off">
+              <img src="public/image/close.png" data-bs-dismiss="modal" #closechange aria-label="Close" alt="" />
+              <div class="header2">
+                <h1 class="text-light">Change Password</h1>
+              </div>
+              <div class="password">
+                <mat-form-field class="my-form-field">
+                  <mat-label>
+                    <mat-icon class="mat-icon-f20 mat-icon-mp text-light">
+                      vpn_key</mat-icon>
+                    <span class="text-light"> Old Password</span>
+                  </mat-label>
+                  <input matInput [type]="hide ? 'password' : 'text'" required autocomplete="off"
+                    formControlName="password" placeholder="Old Password" />
+                  <button type="button" mat-icon-button matSuffix (click)="hide = !hide"
+                    [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide" class="btton">
+                    <mat-icon class="text-light">{{
+                      hide ? "visibility_off" : "visibility"
+                      }}</mat-icon>
+                  </button>
+                  <mat-error *ngIf="change_password_.errors?.required">You must enter a value
+                  </mat-error>
+                </mat-form-field>
+              </div>
+              <div class="password">
+                <mat-form-field class="my-form-field">
+                  <mat-label>
+                    <mat-icon class="mat-icon-f20 mat-icon-mp text-light">
+                      vpn_key</mat-icon>
+                    <span class="text-light"> New Password</span>
+                  </mat-label>
+                  <input matInput [type]="hide2 ? 'password' : 'text'" required autocomplete="off"
+                    formControlName="new_password" placeholder="New Password" />
+                  <button type="button" mat-icon-button matSuffix (click)="hide2 = !hide2"
+                    [attr.aria-label]="'Hide2 new_password'" [attr.aria-pressed]="hide2" class="btton">
+                    <mat-icon class="text-light">{{
+                      hide2 ? "visibility_off" : "visibility"
+                      }}</mat-icon>
+                  </button>
+                  <mat-error *ngIf="change_new_password.errors?.required">You must enter a value
+                  </mat-error>
+                </mat-form-field>
+              </div>
+              <div class="d-flex justify-content-start forget-remenber">
+                <label for="ckeck-btn-5" class="text-light">
+                  <input type="checkbox" name="forget_check" [checked]="true" id="ckeck-btn-5" />
+                  Remember Me
+                </label>
+              </div>
+              <div class="text-center">
+                <button mat-raised-button type="submit" title="Change Password">
+                  Reset
+                </button>
+              </div>
+              <div>
+                <p class="register-btn text-light">
+                  Already a member?
+                  <a class="link-a-register" data-bs-toggle="modal" data-bs-target="#forget-form"
+                    title="Register Now">Forget now</a>
+                </p>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="position-absolute w-100 mx-auto pt-4 searchingg" [ngClass]="close ? 'd-block' : 'd-none'">
+  <span class="close-icon" (click)="closebtn()"><img src="public/image/close.png" alt="" /></span>
+  <div class="input-group">
+    <span class="input-group-text bg-white border-end-0 pe-1">
+      <div class="icon">
+        <mat-icon>search</mat-icon>
+      </div>
+    </span>
+    <input type="text" class="form-control border-start-0 shadow-none" style="border: none"
+      placeholder="Search Details..." [(ngModel)]="query" (input)="onSearch()" />
+  </div>
+  <div class="d-flex justify-content-center">
+    <ul *ngIf="results.length" class="list-group position-absolute shadow mt-1">
+      <li *ngFor="let item of results"
+        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+        (click)="gotopage(item)">
+        <div>
+          <div class="fw-bold">{{ item.value }}</div>
+          <small class="text-muted">
+            {{
+            item.table_name == "buy_plan"
+            ? "Investment"
+            : item.table_name == "return_investment"
+            ? "Return Investment"
+            : item.table_name == "game_statement"
+            ? "Game Statement"
+            : item.table_name == "user_details"
+            ? "User Details"
+            : item.table_name == "user_matching_income"
+            ? "User Matching Income"
+            : item.table_name == "deposit" && item.payment_type == "Deposit"
+            ? "Depsoit"
+            : item.table_name == "deposit" &&
+            item.payment_type == "Withdrawal"
+            ? "Withdrawal"
+            : item.table_name == "deposit" &&
+            item.payment_type == "Withdrawal"
+            ? "Withdrawal"
+            : item.table_name == "user_reffer"
+            ? "Referral Income"
+            : item.table_name
+            }}
+            →
+            {{ item.table_name == "statement" ? item.type : item.column_name }}
+          </small>
+        </div>
+        <span class="fw-bold"> <mat-icon>arrow_forward</mat-icon> </span>
+      </li>
+    </ul>
+  </div>
+</div>

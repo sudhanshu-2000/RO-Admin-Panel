@@ -1,0 +1,109 @@
+<div class="container mt-4">
+  <h2>Service Management</h2>
+
+  <!-- Create Service Button -->
+  <div class="mb-3">
+    <button class="btn btn-primary" (click)="toggleForm()">
+      {{ showForm ? 'Hide Form' : 'Create Service' }}
+    </button>
+  </div>
+
+  <!-- Form (shown conditionally) -->
+  <div *ngIf="showForm">
+    <form [formGroup]="serviceForm" (ngSubmit)="onSubmit()" class="mb-4">
+      <div class="row align-items-end">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label for="name">Service Name</label>
+            <input
+              id="name"
+              formControlName="name"
+              class="form-control"
+              placeholder="Enter service name"
+              [ngClass]="{'is-invalid': serviceForm.get('name')?.invalid && serviceForm.get('name')?.touched}"
+            >
+            <div *ngIf="serviceForm.get('name')?.invalid && serviceForm.get('name')?.touched" class="invalid-feedback">
+              Service name is required
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label for="price">Price</label>
+            <input
+              id="price"
+              type="number"
+              formControlName="price"
+              class="form-control"
+              placeholder="Enter price"
+              [ngClass]="{'is-invalid': serviceForm.get('price')?.invalid && serviceForm.get('price')?.touched}"
+            >
+            <div *ngIf="serviceForm.get('price')?.invalid && serviceForm.get('price')?.touched" class="invalid-feedback">
+              Please enter a valid price
+            </div>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <div class="form-group">
+            <label for="status">Status</label>
+            <select
+              id="status"
+              formControlName="status"
+              class="form-control"
+              [ngClass]="{'is-invalid': serviceForm.get('status')?.invalid && serviceForm.get('status')?.touched}"
+            >
+              <option value="Y">Active</option>
+              <option value="N">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-md-2 d-flex">
+          <button type="submit" class="btn btn-primary me-2" [disabled]="serviceForm.invalid">
+            {{ isEditing ? 'Update' : 'Add' }} Service
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="toggleForm()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Table -->
+  <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8 w-100">
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+      <td mat-cell *matCellDef="let service">{{ service.id }}</td>
+    </ng-container>
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+      <td mat-cell *matCellDef="let service">{{ service.name }}</td>
+    </ng-container>
+    <ng-container matColumnDef="price">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Price</th>
+      <td mat-cell *matCellDef="let service">{{ service.price | currency :'INR'}}</td>
+    </ng-container>
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let service">
+        <button
+          class="btn btn-sm"
+          [ngClass]="{'btn-success': service.status === 'Y', 'btn-secondary': service.status === 'N'}"
+          (click)="toggleStatus(service)"
+        >
+          {{ service.status === 'Y' ? 'Active' : 'Inactive' }}
+        </button>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Actions</th>
+      <td mat-cell *matCellDef="let service">
+        <button class="btn btn-sm btn-warning me-2" (click)="editService(service)">Edit</button>
+        <button class="btn btn-sm btn-danger" (click)="deleteService(service.id!)">Delete</button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+</div>

@@ -1,0 +1,15 @@
+export const environment = {
+    production: false,
+    hostURL: 'https://roapi.sparrowsport.in/admin',
+    get_image: "https://roapi.sparrowsport.in/",
+    RQ_hostURL: 'https://roapi.sparrowsport.in/assets/img/',
+    Deposit_hostURL: 'https://roapi.sparrowsport.in/image/deposit/',
+    cat_hostURL: 'https://roapi.sparrowsport.in/image/catagory/',
+    subcat_hostURL: 'https://roapi.sparrowsport.in/image/sub-catagory/',
+    slug_hostURL: 'https://roapi.sparrowsport.in/image/slug/',
+    banner_hostURL: 'https://roapi.sparrowsport.in/image/banners-details/',
+    business_hostURL: 'https://roapi.sparrowsport.in/image/buisness/',
+    plan_hostURL: 'https://roapi.sparrowsport.in/image/plan/',
+    shpping_hostURL: 'https://roapi.sparrowsport.in/image/shopping_image/',
+    game_type_hostURL: 'https://roapi.sparrowsport.in/image/game-type/',
+  }

@@ -1,0 +1,187 @@
+<div class="mat-theme">
+  <mat-drawer-container class="example-container" autosize>
+    <mat-drawer #drawer class="example-sidenav drawer" mode="over" position="end">
+      <main class="main-drawer text-center">
+        <div class="main h1">Assign Module</div>
+        <div class="text-light" *ngFor="let arr of AssignArray">
+          {{ arr.module_name }}
+        </div>
+      </main>
+    </mat-drawer>
+
+    <div class="example-sidenav-content">
+      <main>
+        <header class="h2 text-center">Activity-Mapping (Assign Module)</header>
+        <form [formGroup]="update_mapping_from" (ngSubmit)="update_Activity_mapping_from()">
+          <div class="row d-flex align-items-center justify-content-center px-2">
+            <div class="col-6">
+              <!-- <label for="roleSelect" class="form-label">Role Name</label>
+              <select class="form-select" id="roleSelect" formControlName="role_id"
+                [ngClass]="{'is-invalid': submitted && update_mapping_from.controls['role_id'].errors}">
+                <option value="">Select Role</option>
+                <option *ngFor="let arr of roleN.data" [value]="arr.id">
+                  {{ arr.display_name }}
+                </option>
+              </select>
+              <div *ngIf="submitted && update_mapping_from.controls['role_id'].errors?.['required']"
+                class="invalid-feedback">
+                Role is required
+              </div> -->
+              <mat-form-field appearance="outline" class="w-100 module-style">
+                <mat-label>Select Role</mat-label>
+                <mat-select id="moduleSelect2" formControlName="role_id">
+                  <mat-option *ngFor="let topping of roleN.data" [value]="topping.id">
+                    {{ topping.display_name }}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="submitted && update_mapping_from.controls['role_id'].errors?.['required']">
+                  Role is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-6">
+              <!-- <label for="moduleSelect" class="form-label">Show Modules</label> -->
+              <mat-form-field appearance="outline" class="w-100 module-style">
+                <mat-label>Select Module</mat-label>
+                <mat-select id="moduleSelect" formControlName="module" multiple>
+                  <mat-option *ngFor="let topping of arr_activity_cat.data" [value]="topping.id">
+                    {{ topping.module_name }}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="submitted && update_mapping_from.controls['module'].errors?.['required']">
+                  At least one module is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-6 py-2">
+              <ng-container *ngIf="loading2; else editText">
+                <button type="button" class="form-control shadow-none btn btn-success">
+                  <img src="/public/image/loading.gif" width="26px" alt="Loading" />
+                </button>
+              </ng-container>
+              <ng-template #editText>
+                <button type="submit" class="form-control shadow-none btn btn-danger">Add</button>
+              </ng-template>
+            </div>
+          </div>
+        </form>
+        <div class="table-responsive p-2 table-responsive2">
+          <table style="width: 100%;" class="table table-bordered">
+            <thead>
+              <tr>
+                <th style="width: 50px">S.No</th>
+                <th style="width: 33%">Role Name</th>
+                <th style="width: 33%">Display Name</th>
+                <th style="width: auto">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let arr of role.data; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ arr.name }}</td>
+                <td>{{ arr.display_name }}</td>
+                <td>
+                  <div class="status-change" style="float: left; margin: 2px">
+                    <button title="Click to View Assign Module" class="btn btn-info shadow-none"
+                      style="display: flex; justify-content: center; align-items: center; padding: 2px 9px;"
+                      (click)="clicktoview(arr.id); drawer.toggle()">
+                      <mat-icon
+                        style="font-size: 19px; color: #17168e; display: flex; justify-content: center; align-items: center;"
+                        aria-hidden="true">visibility</mat-icon>
+                    </button>
+                  </div>
+                  <div class="status-change" style="float: left; margin: 2px" data-bs-toggle="offcanvas"
+                    data-bs-target="#staticBackdrop2" (click)="clicktoview2(arr.id, arr.display_name)">
+                    <button title="Click to Edit Assign Module" class="btn btn-success shadow-none"
+                      style="display: flex; justify-content: center; align-items: center; padding: 2px 9px;">
+                      <mat-icon
+                        style="font-size: 19px; color: #ffffff; display: flex; justify-content: center; align-items: center;"
+                        aria-hidden="true">edit</mat-icon>
+                    </button>
+                  </div>
+                  <div *ngIf="arr.status === 'Y'" (click)="status_role(arr.id, 'N')" class="status-change"
+                    style="float: left; margin: 2px">
+                    <button title="Activated! Click to Deactivate this role" class="btn btn-warning shadow-none"
+                      style="padding: 2px 9px;">
+                      <mat-icon class="text-light"
+                        style="font-size: 19px; display: flex; justify-content: center; align-items: center;"
+                        aria-hidden="true">done</mat-icon>
+                    </button>
+                  </div>
+                  <div *ngIf="arr.status === 'N'" (click)="status_role(arr.id, 'Y')" class="status-change"
+                    style="float: left; margin: 2px">
+                    <button title="Deactivated! Click to Activate this role" class="btn btn-warning shadow-none"
+                      style="padding: 2px 9px;">
+                      <mat-icon class="text-light"
+                        style="font-size: 19px; display: flex; justify-content: center; align-items: center;"
+                        aria-hidden="true">close</mat-icon>
+                    </button>
+                  </div>
+                  <div class="status-change" style="float: left; margin: 2px">
+                    <button title="Click to Delete Assign Module" class="btn btn-danger shadow-none"
+                      style="display: flex; justify-content: center; align-items: center; padding: 2px 9px;">
+                      <mat-icon
+                        style="font-size: 19px; color: #ffffff; display: flex; justify-content: center; align-items: center;"
+                        aria-hidden="true">delete_outline</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </mat-drawer-container>
+  <div class="offcanvas offcanvas-end" data-bs-backdrop="static" tabindex="-1" id="staticBackdrop2"
+    style="margin-top: 41px;" aria-labelledby="staticBackdropLabel">
+    <div class="offcanvas-body">
+      <button type="button" class="btn-close position-absolute end-0 me-2 top-0 mt-2" #closebtnn
+        data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      <header class="text-center">
+        <p class="h2">Activity-Mapping </p>
+        <b class="h3">(Assign Module)</b>
+      </header>
+      <form [formGroup]="update_module_form" (ngSubmit)="update_module()">
+        <div class="row d-flex align-items-center justify-content-center px-2">
+          <div class="col-12 mt-4">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Role Name</mat-label>
+              <input matInput [value]="role_name" readonly id="njame" placeholder="Role Name" />
+            </mat-form-field>
+          </div>
+          <div class="col-12" hidden>
+            <input type="text" class="form-control shadow-none" formControlName="role_id" placeholder="Module id" />
+          </div>
+          <div class="col-12 mt-4">
+            <!-- <label for="editModuleSelect" class="form-label">Selected Modules</label> -->
+            <mat-form-field appearance="outline" class="w-100 module-style">
+              <mat-label>Select Module</mat-label>
+              <mat-select id="editModuleSelect" formControlName="module" multiple>
+                <mat-option *ngFor="let topping of arr_activity_cat.data" [value]="topping.id">
+                  {{ topping.module_name }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="update_module_form.controls['module'].errors?.['required']">
+                At least one module is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-6 py-2">
+            <ng-container *ngIf="loading; else editText">
+              <button type="button" class="form-control shadow-none btn btn-success">
+                <img src="/public/image/loading.gif" width="26px" alt="Loading" />
+              </button>
+            </ng-container>
+            <ng-template #editText>
+              <button type="submit" class="form-control shadow-none btn btn-danger">Update</button>
+            </ng-template>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div *ngIf="loading2 || isLoading" class="loader-overlay">
+    <div class="spinner"></div>
+  </div>
+</div>

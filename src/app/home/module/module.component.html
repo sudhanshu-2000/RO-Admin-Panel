@@ -1,0 +1,96 @@
+<mat-drawer-container class="example-container" autosize>
+  <mat-drawer #drawer class="example-sidenav" position="end" mode="over">
+    <form [formGroup]="update_module_from" *ngFor="let arr of new" (ngSubmit)="updateform(update_module_from.value)"
+      method="post" class="form">
+      <header class="h1 text-center">Module</header>
+      <div class="row d-flex align-items-center justify-content-center px-2">
+        <div class="col-12" hidden>
+          <label for="exampleFormControlInput1" class="form-label">id</label>
+          <input type="text" class="form-control" formControlName="id" readonly ngModel="{{arr.id}}" placeholder="id">
+          <input type="text" class="form-control" formControlName="username" readonly ngModel="{{username}}"
+            placeholder="id">
+        </div>
+        <div class="col-12">
+          <label for="exampleFormControlInput1" class="form-label">Module Name</label>
+          <input type="text" class="form-control" formControlName="module_name" ngModel="{{arr.module_name}}"
+            [ngClass]="{'is-invalid':submitted && update_module_from.controls['module_name'].errors}"
+            placeholder="Module Name">
+        </div>
+        <div class="col-12">
+          <label for="exampleFormControlInput1" class="form-label">Module url</label>
+          <input type="text" class="form-control" formControlName="url" placeholder="Module url" ngModel="{{arr.url}}"
+            [ngClass]="{'is-invalid':submitted && update_module_from.controls['url'].errors}">
+        </div>
+        <div class="col-6 py-2">
+          <input type="submit" value="Update" class="form-control btn btn-danger" name="submit">
+        </div>
+      </div>
+    </form>
+  </mat-drawer>
+  <header class="h1 text-center">Module</header>
+  <form [formGroup]="update_cat_from" (ngSubmit)="updatecatfrom()" method="post">
+    <div class="row d-flex align-items-center justify-content-center px-2">
+      <div class="col-6">
+        <label for="exampleFormControlInput1" class="form-label">Module Name</label>
+        <input type="text" class="form-control" formControlName="module_name"
+          [ngClass]="{'is-invalid':submitted && update_cat_from.controls['module_name'].errors}"
+          placeholder="Module Name">
+      </div>
+      <div class="col-6">
+        <label for="exampleFormControlInput1" class="form-label">Module url</label>
+        <input type="text" class="form-control" formControlName="url" placeholder="Module url"
+          [ngClass]="{'is-invalid':submitted && update_cat_from.controls['url'].errors}">
+      </div>
+
+
+      <div class="col-6 py-2">
+        <input type="submit" value="Add Module" class="text-light form-control btn btn-danger" name="submit">
+      </div>
+    </div>
+  </form>
+  <div class="table-responsive p-2 table-responsive2">
+    <table class="table table-bordered" style="width: 100%;">
+      <thead>
+        <tr>
+          <th style="width: auto">S.No</th>
+          <th style="width: 33%">Module Name</th>
+          <th style="width: 33%">Module url</th>
+          <th style="width: 25%">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let arr of arr.data;let i = index;">
+          <td>{{i+1}}</td>
+          <td>{{arr.module_name}}</td>
+          <td>{{arr.url}}</td>
+          <td>
+            <button class="btn-sm btn text-light btn-success" (click)="newarr(arr.id)" (click)="drawer.toggle()">
+              <mat-icon _ngcontent-cjq-c142="" role="img" class="mat-icon notranslate material-icons mat-icon-no-color"
+                style="font-size: 20px; color: #ffffff" aria-hidden="true" data-mat-icon-type="font">edit</mat-icon>
+            </button>
+            <button class="btn-sm btn text-light btn-warning m-1" (click)="status_catagory(arr.id,'Y')"
+              *ngIf="arr.status == 'N'">
+              <mat-icon _ngcontent-cjq-c142="" role="img" class="mat-icon notranslate material-icons mat-icon-no-color"
+                style="font-size: 20px; color: #ffffff" aria-hidden="true"
+                data-mat-icon-type="font">autorenew</mat-icon>
+            </button>
+            <button class="btn-sm btn text-light btn-warning m-1" (click)="status_catagory(arr.id,'N')"
+              *ngIf="arr.status == 'Y'">
+              <mat-icon _ngcontent-cjq-c142="" role="img" class="mat-icon notranslate material-icons mat-icon-no-color"
+                style="font-size: 20px; color: #ffffff" aria-hidden="true"
+                data-mat-icon-type="font">autorenew</mat-icon>
+            </button>
+            <button class="btn-sm btn text-light btn-danger" (click)="del(arr.id)">
+              <mat-icon _ngcontent-cjq-c142="" role="img" class="mat-icon notranslate material-icons mat-icon-no-color"
+                style="font-size: 20px; color: #ffffff" aria-hidden="true"
+                data-mat-icon-type="font">delete_outline</mat-icon>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</mat-drawer-container>
+<div *ngIf="isLoading" class="loader-overlay">
+  <div class="spinner"></div>
+</div>

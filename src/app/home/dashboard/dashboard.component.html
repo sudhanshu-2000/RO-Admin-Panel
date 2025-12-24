@@ -1,0 +1,141 @@
+<div class="container mt-4">
+  <h2>Dashboard</h2>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="text-center my-4">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Metrics Cards -->
+  <div *ngIf="!isLoading" class="row mb-4">
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="card text-white bg-primary">
+        <div class="card-body">
+          <h5 class="card-title">Total Sales</h5>
+          <p class="card-text">₹{{ metrics.totalSales | number:'1.2-2' }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="card text-white bg-success">
+        <div class="card-body" routerLink="/home/user-details">
+          <h5 class="card-title">Total Users</h5>
+          <p class="card-text">{{ metrics.totalUsers }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="card text-white bg-info">
+        <div class="card-body" routerLink="/home/service-request">
+          <h5 class="card-title">Service Requests</h5>
+          <p class="card-text">{{ metrics.totalServiceRequests }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="card text-white bg-warning">
+        <div class="card-body" routerLink="/home/order">
+          <h5 class="card-title">Orders</h5>
+          <p class="card-text">{{ metrics.totalOrderAddresses }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="card text-white bg-secondary">
+        <div class="card-body" routerLink="/home/call-request">
+          <h5 class="card-title">Call Requests</h5>
+          <p class="card-text">{{ metrics.totalCallRequests }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div *ngIf="!isLoading" class="row">
+    <!-- Sales Trend Line Chart -->
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="card-title">Sales Trend</h5>
+            <div>
+              <label for="periodSelect" class="me-2">Filter by:</label>
+              <select id="periodSelect" [(ngModel)]="selectedPeriod" (ngModelChange)="onPeriodChange()" class="form-select d-inline-block w-auto">
+                <option value="day">Day</option>
+                <option value="week">Week</option>
+                <option value="month">Month</option>
+                <option value="quarter">Quarter</option>
+                <option value="year">Year</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas baseChart [data]="salesChartData" [options]="salesChartOptions" [type]="salesChartType"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Trend Line Chart -->
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="card-title">Order Trend</h5>
+            <div>
+              <label for="periodSelectOrders" class="me-2">Filter by:</label>
+              <select id="periodSelectOrders" [(ngModel)]="selectedPeriod" (ngModelChange)="onPeriodChange()" class="form-select d-inline-block w-auto">
+                <option value="day">Day</option>
+                <option value="week">Week</option>
+                <option value="month">Month</option>
+                <option value="quarter">Quarter</option>
+                <option value="year">Year</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas baseChart [data]="orderChartData" [options]="orderChartOptions" [type]="orderChartType"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Service Requests Pie Chart -->
+    <div class="col-md-4 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Service Requests by Status</h5>
+          <div class="chart-container">
+            <canvas baseChart [data]="serviceRequestsChartData" [options]="serviceRequestsChartOptions" [type]="serviceRequestsChartType"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders by Status Pie Chart -->
+    <div class="col-md-4 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Orders by Status</h5>
+          <div class="chart-container">
+            <canvas baseChart [data]="ordersByStatusChartData" [options]="ordersByStatusChartOptions" [type]="ordersByStatusChartType"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Call Requests by Status Pie Chart -->
+    <div class="col-md-4 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Call Requests by Status</h5>
+          <div class="chart-container">
+            <canvas baseChart [data]="callRequestsChartData" [options]="callRequestsChartOptions" [type]="callRequestsChartType"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
